@@ -116,12 +116,18 @@ export class LivingLyricsController {
   measure() {
     this.vw = window.innerWidth;
     this.vh = window.innerHeight;
-    this.isMobile = this.vw <= 680 || this.vw < this.vh;
-    this.lineStep = this.isMobile
-      ? clamp(this.vh * 0.135, 84, 124)
-      : clamp(this.vh * 0.155, 102, 152);
-    this.anchorY = this.vh * (this.isMobile ? 0.44 : 0.46);
-    this.maxShiftPx = this.isMobile ? this.vw * 0.05 : Math.min(96, this.vw * 0.075);
+    this.isPortrait = this.vw <= 680 || this.vw < this.vh;
+    this.isMobile = this.isPortrait;
+    if (this.isPortrait) {
+      // Portrait iPhone: lyrical spotlight cleanly in the upper third above the centered bouquet
+      this.lineStep = clamp(this.vh * 0.086, 54, 76);
+      this.anchorY = clamp(this.vh * 0.175, 86, 160);
+      this.maxShiftPx = this.vw * 0.018;
+    } else {
+      this.lineStep = clamp(this.vh * 0.155, 102, 152);
+      this.anchorY = this.vh * 0.46;
+      this.maxShiftPx = Math.min(96, this.vw * 0.075);
+    }
   }
 
   reset() {
@@ -191,43 +197,47 @@ export class LivingLyricsController {
       line.el.style.visibility = 'visible';
 
       // Organic non-linear vertical rhythm + gentle living silk-in-breeze float
-      const floatY = Math.sin(elapsed * 0.85 + line.phase) * (this.isMobile ? 3.5 : 5.5);
-      const floatX = Math.cos(elapsed * 0.62 + line.phase * 1.3) * (this.isMobile ? 3.0 : 5.0);
-      const floatRot = Math.sin(elapsed * 0.54 + line.phase * 0.9) * 0.45;
+      const floatY = Math.sin(elapsed * 0.85 + line.phase) * (this.isPortrait ? 2.6 : 5.5);
+      const floatX = Math.cos(elapsed * 0.62 + line.phase * 1.3) * (this.isPortrait ? 2.2 : 5.0);
+      const floatRot = Math.sin(elapsed * 0.54 + line.phase * 0.9) * (this.isPortrait ? 0.25 : 0.45);
 
-      // Subtle S-curve hugging the bouquet silhouette: lines gently curve closer to the flower
-      // above and below, tucking just a bit behind the left petals & leaves!
-      const curveTuck = Math.sin(clamp(rel * 0.72, -1.5, 1.5)) * (this.isMobile ? 9 : 18);
-      const upperTuck = rel < 0 ? Math.min(20, -rel * (this.isMobile ? 7 : 13)) : 0;
+      let x;
+      if (this.isPortrait) {
+        // Centered poetic stack above the bouquet on iPhone — never clipped by screen edges
+        x = (line.shiftX - 0.12) * this.maxShiftPx + floatX + camParX * 0.35;
+      } else {
+        // Subtle S-curve hugging the bouquet silhouette on wide screens
+        const curveTuck = Math.sin(clamp(rel * 0.72, -1.5, 1.5)) * 18;
+        const upperTuck = rel < 0 ? Math.min(20, -rel * 13) : 0;
+        x =
+          line.shiftX * this.maxShiftPx +
+          curveTuck +
+          upperTuck +
+          floatX +
+          camParX * (0.55 + line.tuck * 0.65) +
+          closeNudgeX;
+      }
 
-      const x =
-        line.shiftX * this.maxShiftPx +
-        curveTuck +
-        upperTuck +
-        floatX +
-        camParX * (0.55 + line.tuck * 0.65) +
-        closeNudgeX;
-
-      const y = this.anchorY + rel * this.lineStep + floatY + camParY;
+      const y = this.anchorY + rel * this.lineStep + floatY + camParY * (this.isPortrait ? 0.45 : 1.0);
 
       // Active line scales up slightly & straightens subtly for crisp readability
       const focusWeight = Math.exp(-rel * rel * 1.85);
-      const scale = lerp(this.isMobile ? 0.86 : 0.84, 1.04, focusWeight);
-      const rot = line.tilt * lerp(1.0, 0.42, focusWeight) + floatRot;
+      const scale = lerp(this.isPortrait ? 0.82 : 0.84, this.isPortrait ? 1.02 : 1.04, focusWeight);
+      const rot = (this.isPortrait ? line.tilt * 0.28 : line.tilt) * lerp(1.0, 0.35, focusWeight) + floatRot;
 
       // Spotify-inspired contrast curve: radiant active line, soft ghostly upcoming & past lines
       let opacity;
       if (activeIdx < 0) {
         // Pre-chorus guitar intro (0.00s – 2.05s): softly preview opening lines
-        opacity = Math.max(0, 0.36 - absRel * 0.12);
+        opacity = Math.max(0, 0.38 - absRel * (this.isPortrait ? 0.16 : 0.12));
       } else if (i === activeIdx) {
-        opacity = 0.98;
+        opacity = 0.99;
       } else if (rel > 0) {
         // Upcoming lines softly visible below
-        opacity = clamp(0.32 * Math.exp(-rel * 0.52), 0, 0.32);
+        opacity = clamp(0.32 * Math.exp(-rel * (this.isPortrait ? 0.68 : 0.52)), 0, 0.32);
       } else {
-        // Past lines gently dissolving upward behind the upper petals
-        opacity = clamp(0.24 * Math.exp(rel * 0.72), 0, 0.24);
+        // Past lines gently dissolving upward
+        opacity = clamp(0.26 * Math.exp(rel * (this.isPortrait ? 0.95 : 0.72)), 0, 0.26);
       }
 
       opacity *= introFade;

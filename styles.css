@@ -104,9 +104,10 @@ body {
   height: 100%;
   image-rendering: -moz-crisp-edges;
   image-rendering: -webkit-crisp-edges;
-  image-rendering: pixelated;
   image-rendering: crisp-edges;
+  image-rendering: pixelated;
   cursor: grab;
+  touch-action: none;
 }
 
 #canvas:active {
@@ -259,11 +260,54 @@ body {
 }
 
 @media (max-width: 680px), (orientation: portrait) {
+  .lyrics-layer {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.72) 7%,
+      #000000 14%,
+      #000000 35%,
+      rgba(0, 0, 0, 0.45) 48%,
+      transparent 60%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.72) 7%,
+      #000000 14%,
+      #000000 35%,
+      rgba(0, 0, 0, 0.45) 48%,
+      transparent 60%
+    );
+  }
+
   .lyric-line {
-    left: max(14px, env(safe-area-inset-left));
-    width: 49vw;
-    font-size: clamp(14px, 4.4vw, 21px);
-    line-height: 1.09;
+    left: 6vw;
+    width: 88vw;
+    text-align: center;
+    transform-origin: center center;
+    font-size: clamp(20px, 6.2vw, 28px);
+    line-height: 1.12;
     letter-spacing: -0.02em;
+  }
+
+  .lyric-line.active {
+    text-shadow:
+      0 0 26px rgba(236, 72, 144, 0.42),
+      0 2px 16px rgba(0, 0, 0, 0.82);
+  }
+
+  .controls {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .ctrl-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ctrl-btn.ready {
+    opacity: 0.64;
   }
 }

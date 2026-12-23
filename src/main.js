@@ -235,6 +235,10 @@ let lastPinchDist = 0;
 
 canvas.addEventListener('pointerdown', (e) => {
   if (!experienceStarted) return;
+  // If iOS Safari paused audio on tab switch / lock screen, gently resume on next touch
+  if (!userMuted && bgMusic.paused) {
+    startAudioFromGesture(false);
+  }
   canvas.setPointerCapture(e.pointerId);
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (activePointers.size === 2) {
@@ -242,6 +246,11 @@ canvas.addEventListener('pointerdown', (e) => {
     lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
 });
+
+// Prevent iOS Safari native page pinch-zoom so 2-finger pinch zooms the 3D bouquet smoothly
+for (const evtName of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(evtName, (e) => e.preventDefault(), { passive: false });
+}
 
 canvas.addEventListener('pointermove', (e) => {
   if (!experienceStarted || !activePointers.has(e.pointerId)) return;

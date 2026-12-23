@@ -83,13 +83,13 @@ export class PixelBouquetRenderer {
     const ux = up[0], uy = up[1], uz = up[2];
     const fx = fwd[0], fy = fwd[1], fz = fwd[2];
 
-    // Focal length & horizontal composition:
-    // Position bouquet nicely to the right of the left-hand lyrics so every word is readable
-    // while the right edges of lines gracefully tuck just slightly behind the left petals!
+    // Focal length & composition:
+    // Portrait (iPhone): center bouquet elegantly in the lower two-thirds so lyrics glow cleanly above it.
+    // Landscape (desktop): position bouquet slightly right of the left-hand lyrics with poetic petal tuck.
     const isPortrait = W < H;
-    const focal = isPortrait ? W * 1.32 : H * 1.16;
-    const halfW = W * (isPortrait ? 0.67 : 0.60);
-    const halfH = H * 0.50;
+    const focal = isPortrait ? W * 1.40 : H * 1.16;
+    const halfW = W * (isPortrait ? 0.50 : 0.60);
+    const halfH = H * (isPortrait ? 0.60 : 0.50);
 
     // Key & fill lights anchored relative to camera so viewed side is always richly sculpted
     const keyL = normalize3([
