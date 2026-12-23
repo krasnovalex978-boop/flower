@@ -1,0 +1,269 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  min-height: -webkit-fill-available;
+  overflow: hidden;
+  background: #000000;
+  color: #f4eef2;
+  font-family: "SF Pro Display", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  overflow: hidden;
+}
+
+/* Living Spotify-style uppercase lyrics positioned on the left, behind the 3D bouquet canvas
+   so longer lines organically tuck behind the flower petals, leaves, and pink wrapper */
+.lyrics-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  /* Soft vertical edge fade so lines enter & leave like silk */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 14%,
+    #000000 28%,
+    #000000 74%,
+    rgba(0, 0, 0, 0.85) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 14%,
+    #000000 28%,
+    #000000 74%,
+    rgba(0, 0, 0, 0.85) 88%,
+    transparent 100%
+  );
+}
+
+.lyric-line {
+  position: absolute;
+  top: 0;
+  left: clamp(28px, 7.5vw, 128px);
+  width: min(47vw, 560px);
+  transform-origin: left center;
+  font-family: "SF Pro Display", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(24px, 3.3vw, 44px);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 251, 0.94);
+  will-change: transform, opacity, filter;
+  opacity: 0;
+}
+
+.lyric-line.active {
+  color: #fffafd;
+  text-shadow:
+    0 0 24px rgba(236, 72, 144, 0.32),
+    0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.lyric-word {
+  display: inline-block;
+  will-change: opacity, transform;
+  transition: opacity 0.14s linear, transform 0.22s ease-out;
+}
+
+/* Transparent 3D pixel bouquet sits IN FRONT of the lyrics layer! */
+#canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: grab;
+}
+
+#canvas:active {
+  cursor: grabbing;
+}
+
+.entry-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background: radial-gradient(circle at center, rgba(28, 10, 20, 0.36) 0%, rgba(0, 0, 0, 0.72) 72%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease;
+}
+
+.entry-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 34px;
+  border-radius: 28px;
+  background: rgba(18, 12, 18, 0.56);
+  border: 1px solid rgba(255, 198, 224, 0.22);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.55),
+    0 0 38px rgba(236, 72, 144, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 0.25s ease;
+}
+
+.entry-overlay:active .entry-card {
+  transform: scale(0.96);
+}
+
+.entry-pulse {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff7fb;
+  background: linear-gradient(135deg, rgba(236, 72, 144, 0.88), rgba(196, 48, 114, 0.88));
+  box-shadow: 0 0 0 0 rgba(236, 72, 144, 0.52);
+  animation: entryPulse 2.2s ease-out infinite;
+}
+
+.entry-pulse svg {
+  transform: translateX(1.5px);
+}
+
+@keyframes entryPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(236, 72, 144, 0.52);
+  }
+  70% {
+    box-shadow: 0 0 0 18px rgba(236, 72, 144, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(236, 72, 144, 0);
+  }
+}
+
+.entry-label {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff7fb;
+  text-align: center;
+}
+
+.entry-hint {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 214, 232, 0.68);
+}
+
+.controls {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 20;
+}
+
+.ctrl-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 12, 18, 0.58);
+  color: rgba(255, 255, 255, 0.88);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease, background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.ctrl-btn.ready {
+  opacity: 0.48;
+  pointer-events: auto;
+}
+
+.ctrl-btn.ready:hover,
+.ctrl-btn.ready:active {
+  opacity: 0.96;
+  background: rgba(232, 70, 140, 0.28);
+  border-color: rgba(232, 70, 140, 0.62);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.92);
+}
+
+#btnSound .icon-sound-off {
+  display: none;
+}
+
+#btnSound.muted .icon-sound-on {
+  display: none;
+}
+
+#btnSound.muted .icon-sound-off {
+  display: block;
+}
+
+@media (max-width: 680px), (orientation: portrait) {
+  .lyric-line {
+    left: max(14px, env(safe-area-inset-left));
+    width: 49vw;
+    font-size: clamp(14px, 4.4vw, 21px);
+    line-height: 1.09;
+    letter-spacing: -0.02em;
+  }
+}
