@@ -9,6 +9,7 @@ export const LOVESONG_LYRICS = [
     time: 2.05,
     duration: 3.95,
     text: 'HOWEVER FAR AWAY',
+    ru: '(как бы далеко я ни был)',
     wordTimes: [2.05, 3.05, 3.85],
     shiftX: 0.04,
     tilt: -1.6,
@@ -18,6 +19,7 @@ export const LOVESONG_LYRICS = [
     time: 6.60,
     duration: 3.25,
     text: 'I WILL ALWAYS LOVE YOU',
+    ru: '(я всегда буду любить тебя)',
     wordTimes: [6.60, 7.08, 7.50, 8.55, 9.15],
     shiftX: 0.22,
     tilt: 1.1,
@@ -27,6 +29,7 @@ export const LOVESONG_LYRICS = [
     time: 10.70,
     duration: 3.65,
     text: 'HOWEVER LONG I STAY',
+    ru: '(сколько бы я ни оставался)',
     wordTimes: [10.70, 11.75, 12.55, 13.05],
     shiftX: 0.00,
     tilt: -1.2,
@@ -36,6 +39,7 @@ export const LOVESONG_LYRICS = [
     time: 14.85,
     duration: 3.15,
     text: 'I WILL ALWAYS LOVE YOU',
+    ru: '(я всегда буду любить тебя)',
     wordTimes: [14.85, 15.32, 15.78, 16.80, 17.35],
     shiftX: 0.26,
     tilt: 1.4,
@@ -45,6 +49,7 @@ export const LOVESONG_LYRICS = [
     time: 18.90,
     duration: 3.55,
     text: 'WHATEVER WORDS I SAY',
+    ru: '(какие бы слова я ни сказал)',
     wordTimes: [18.90, 20.15, 20.85, 21.20],
     shiftX: 0.06,
     tilt: -1.8,
@@ -54,6 +59,7 @@ export const LOVESONG_LYRICS = [
     time: 23.00,
     duration: 3.15,
     text: 'I WILL ALWAYS LOVE YOU',
+    ru: '(я всегда буду любить тебя)',
     wordTimes: [23.00, 23.52, 24.05, 25.00, 25.55],
     shiftX: 0.20,
     tilt: 0.9,
@@ -63,6 +69,7 @@ export const LOVESONG_LYRICS = [
     time: 27.15,
     duration: 5.05,
     text: 'I WILL ALWAYS LOVE YOU',
+    ru: '(я всегда буду любить тебя)',
     wordTimes: [27.15, 27.65, 28.10, 29.05, 30.65],
     shiftX: 0.12,
     tilt: -0.9,
@@ -81,17 +88,28 @@ export class LivingLyricsController {
       const el = document.createElement('div');
       el.className = 'lyric-line';
 
+      const enEl = document.createElement('div');
+      enEl.className = 'lyric-en';
+
       const parts = item.text.split(' ');
       const words = parts.map((wordText, wi) => {
         const span = document.createElement('span');
         span.className = 'lyric-word';
         span.textContent = wordText;
-        el.appendChild(span);
+        enEl.appendChild(span);
         if (wi < parts.length - 1) {
-          el.appendChild(document.createTextNode(' '));
+          enEl.appendChild(document.createTextNode(' '));
         }
         return span;
       });
+      el.appendChild(enEl);
+
+      if (item.ru) {
+        const ruEl = document.createElement('div');
+        ruEl.className = 'lyric-ru';
+        ruEl.textContent = item.ru;
+        el.appendChild(ruEl);
+      }
 
       this.container.appendChild(el);
       return {
@@ -120,12 +138,12 @@ export class LivingLyricsController {
     this.isMobile = this.isPortrait;
     if (this.isPortrait) {
       // Portrait iPhone: lyrical spotlight cleanly in the upper third above the centered bouquet
-      this.lineStep = clamp(this.vh * 0.086, 54, 76);
-      this.anchorY = clamp(this.vh * 0.175, 86, 160);
+      this.lineStep = clamp(this.vh * 0.106, 68, 94);
+      this.anchorY = clamp(this.vh * 0.165, 82, 150);
       this.maxShiftPx = this.vw * 0.018;
     } else {
-      this.lineStep = clamp(this.vh * 0.155, 102, 152);
-      this.anchorY = this.vh * 0.46;
+      this.lineStep = clamp(this.vh * 0.175, 118, 174);
+      this.anchorY = this.vh * 0.45;
       this.maxShiftPx = Math.min(96, this.vw * 0.075);
     }
   }
